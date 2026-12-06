@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TKS Family All-in-One v2</title>
+  <title>TKS Family All-in-One — Supabase Chat</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -15,7 +15,6 @@
       --muted: #94a3b8;
       --danger: #f43f5e;
       --success: #10b981;
-      --warn: #f59e0b;
       --border: #334155;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -23,19 +22,19 @@
       margin: 0; background: var(--bg); color: var(--text);
       padding: 14px; display: flex; justify-content: center;
     }
-    .container { width: 100%; max-width: 780px; }
-    header { text-align: center; padding: 14px 0 18px; }
-    header h1 { margin: 0; font-size: 1.55rem; color: var(--accent); }
-    header p { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .container { width: 100%; max-width: 820px; }
+    header { text-align: center; padding: 12px 0 16px; }
+    header h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+    header p { margin: 6px 0 0; color: var(--muted); font-size: 0.88rem; }
 
     .tabs {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-      gap: 8px; margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 8px; margin-bottom: 14px;
     }
     .tab-btn {
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
       padding: 10px 8px; border-radius: 12px; font-weight: 600; cursor: pointer;
-      font-size: 0.88rem; transition: 0.15s;
+      font-size: 0.85rem; transition: 0.15s;
     }
     .tab-btn.active {
       background: var(--accent); color: #0f172a; border-color: var(--accent);
@@ -47,21 +46,20 @@
     }
     .card.active { display: block; }
 
-    .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    input, select, textarea {
+    .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    input, textarea {
       flex: 1; min-width: 120px; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
       font-size: 0.95rem;
     }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
     button {
-      border: none; border-radius: 10px; padding: 10px 15px;
-      font-weight: 700; cursor: pointer; font-size: 0.9rem;
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-weight: 700; cursor: pointer; font-size: 0.88rem;
     }
     .btn-primary { background: var(--accent); color: #0f172a; }
     .btn-primary:hover { background: var(--accent-hover); color: #fff; }
     .btn-success { background: var(--success); color: #052e16; }
-    .btn-warn { background: var(--warn); color: #1f1300; }
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .del-btn {
       background: transparent; color: var(--danger); border: 1px solid var(--danger);
@@ -76,52 +74,68 @@
     }
     li.done span { text-decoration: line-through; color: var(--muted); }
 
-    .summary {
-      background: var(--card-2); padding: 14px; border-radius: 12px;
-      margin-bottom: 12px; display: flex; justify-content: space-between;
-      font-weight: 700; border-left: 4px solid var(--success);
+    .auth-bar {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 14px; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    .links-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px;
+    .chat-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; height: 280px; overflow-y: auto; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .link-item {
-      background: var(--card-2); padding: 12px; border-radius: 12px;
-      border: 1px solid var(--border); display: flex;
-      justify-content: space-between; align-items: center; gap: 6px; font-weight: 600;
+    .msg {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 8px 12px; max-width: 85%;
     }
-
-    .timer-box {
-      background: var(--card-2); border-radius: 14px; padding: 20px;
-      text-align: center; margin-bottom: 14px; border: 1px solid var(--border);
+    .msg.me { align-self: flex-end; background: #0c4a6e; border-color: #0284c7; }
+    .msg-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; background: #1e293b; color: var(--accent);
     }
-    .timer-display { font-size: 2.4rem; font-weight: 800; color: var(--accent); letter-spacing: 1px; margin-bottom: 12px; }
-    .calc-box {
-      background: var(--card-2); border-radius: 14px; padding: 16px;
-      border: 1px solid var(--border); margin-top: 12px;
-    }
-    .calc-result { font-size: 1.25rem; font-weight: 700; color: var(--success); margin-top: 10px; }
     .hint { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>🏠 TKS Family All-in-One v2</h1>
+      <h1>🏠 TKS Family All-in-One</h1>
       <p id="clock">Đang tải thời gian...</p>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('tasks', this)">✅ Việc làm</button>
+      <button class="tab-btn active" onclick="switchTab('chat', this)">💬 Chat Supabase</button>
+      <button class="tab-btn" onclick="switchTab('tasks', this)">✅ Việc làm</button>
       <button class="tab-btn" onclick="switchTab('money', this)">💰 Chi tiêu</button>
       <button class="tab-btn" onclick="switchTab('notes', this)">📝 Ghi chú</button>
-      <button class="tab-btn" onclick="switchTab('timer', this)">⏱️ Bấm giờ</button>
-      <button class="tab-btn" onclick="switchTab('tools', this)">🧮 Tính & Đổi</button>
       <button class="tab-btn" onclick="switchTab('links', this)">🔗 Liên kết</button>
-      <button class="tab-btn" onclick="switchTab('backup', this)">💾 Sao lưu</button>
     </div>
 
-    <!-- 1. VIỆC CẦN LÀM -->
-    <div id="tasks" class="card active">
+    <!-- TAB CHAT REALTIME + ĐĂNG NHẬP GOOGLE SUPABASE -->
+    <div id="chat" class="card active">
+      <div class="auth-bar">
+        <div>
+          <span class="badge" id="statusBadge">Đang kiểm tra Supabase...</span>
+          <div id="userLabel" style="font-weight: 700; margin-top: 3px;">Chưa đăng nhập</div>
+        </div>
+        <div class="row" style="margin: 0;">
+          <input id="roomName" value="phong-chung" placeholder="Tên phòng..." style="max-width: 140px;" />
+          <button class="btn-primary" id="btnGoogleLogin">🔑 Đăng nhập Google</button>
+          <button class="btn-ghost" id="btnLogout">Đăng xuất</button>
+        </div>
+      </div>
+
+      <div class="chat-box" id="chatMessages"></div>
+      <div class="row" style="margin-bottom: 0;">
+        <input id="chatText" placeholder="Đăng nhập Google rồi nhập tin nhắn..." />
+        <button class="btn-success" id="btnSendMsg">Gửi</button>
+      </div>
+      <div class="hint" id="chatHint">Điền SUPABASE_URL và SUPABASE_ANON_KEY vào code bên dưới để bật chat thật.</div>
+    </div>
+
+    <!-- TAB VIỆC LÀM -->
+    <div id="tasks" class="card">
       <div class="row">
         <input id="taskInput" placeholder="Thêm việc cần làm / bài tập..." />
         <button class="btn-primary" onclick="addTask()">Thêm</button>
@@ -129,337 +143,268 @@
       <ul id="taskList"></ul>
     </div>
 
-    <!-- 2. CHI TIÊU -->
+    <!-- TAB CHI TIÊU -->
     <div id="money" class="card">
-      <div class="summary">
-        <span>Tổng chi tiêu:</span>
-        <span id="totalMoney" style="color: var(--success)">0 đ</span>
-      </div>
       <div class="row">
         <input id="expenseName" placeholder="Khoản chi..." />
         <input id="expenseAmount" type="number" placeholder="Số tiền (VNĐ)" />
         <button class="btn-primary" onclick="addExpense()">Lưu</button>
       </div>
+      <div style="font-weight:700; color:var(--success); margin-bottom:10px;" id="totalMoney">Tổng: 0 đ</div>
       <ul id="expenseList"></ul>
     </div>
 
-    <!-- 3. GHI CHÚ NHANH -->
+    <!-- TAB GHI CHÚ -->
     <div id="notes" class="card">
-      <textarea id="noteArea" placeholder="Viết ghi chú, ý tưởng, mật khẩu gợi ý, công thức... (tự động lưu)"></textarea>
-      <div class="row" style="margin-top: 10px;">
-        <button class="btn-success" onclick="saveNote()">Lưu ngay</button>
-        <button class="btn-ghost" onclick="clearNote()">Xóa ghi chú</button>
-      </div>
-      <div class="hint" id="noteStatus">Tự động lưu vào trình duyệt.</div>
+      <textarea id="noteArea" placeholder="Viết ghi chú nhanh (tự lưu trên máy)..."></textarea>
+      <div class="hint" id="noteStatus">Tự lưu tự động.</div>
     </div>
 
-    <!-- 4. BẤM GIỜ & ĐẾM NGƯỢC -->
-    <div id="timer" class="card">
-      <div class="timer-box">
-        <div style="color: var(--muted); font-size: 0.85rem; margin-bottom: 4px;">BẤM GIỜ (STOPWATCH)</div>
-        <div class="timer-display" id="swDisplay">00:00.0</div>
-        <div class="row" style="justify-content: center; margin-bottom: 0;">
-          <button class="btn-success" onclick="startSW()">Chạy</button>
-          <button class="btn-warn" onclick="pauseSW()">Tạm dừng</button>
-          <button class="btn-ghost" onclick="resetSW()">Đặt lại</button>
-        </div>
-      </div>
-
-      <div class="timer-box" style="margin-bottom: 0;">
-        <div style="color: var(--muted); font-size: 0.85rem; margin-bottom: 8px;">ĐẾM NGƯỢC (COUNTDOWN)</div>
-        <div class="row" style="justify-content: center;">
-          <input id="cdMinutes" type="number" min="0" value="5" style="max-width: 90px;" />
-          <span style="align-self: center;">phút</span>
-          <input id="cdSeconds" type="number" min="0" max="59" value="0" style="max-width: 90px;" />
-          <span style="align-self: center;">giây</span>
-        </div>
-        <div class="timer-display" id="cdDisplay">05:00</div>
-        <div class="row" style="justify-content: center; margin-bottom: 0;">
-          <button class="btn-primary" onclick="startCD()">Bắt đầu</button>
-          <button class="btn-warn" onclick="pauseCD()">Dừng</button>
-          <button class="btn-ghost" onclick="resetCD()">Đặt lại</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. TÍNH NHẨM & ĐỔI ĐƠN VỊ -->
-    <div id="tools" class="card">
-      <div class="calc-box" style="margin-top: 0;">
-        <strong>Máy tính biểu thức nhanh</strong>
-        <div class="row" style="margin-top: 8px; margin-bottom: 0;">
-          <input id="calcExpr" placeholder="VD: (125000 + 48000) * 0.9 hoặc 2^10" />
-          <button class="btn-primary" onclick="runCalc()">Tính</button>
-        </div>
-        <div class="calc-result" id="calcOut">= 0</div>
-      </div>
-
-      <div class="calc-box">
-        <strong>Đổi đơn vị độ dài / khối lượng nhanh</strong>
-        <div class="row" style="margin-top: 8px; margin-bottom: 0;">
-          <input id="convVal" type="number" value="1" />
-          <select id="convMode" onchange="runConvert()">
-            <option value="km_m">km → m</option>
-            <option value="m_cm">m → cm</option>
-            <option value="kg_g">kg → g</option>
-            <option value="l_ml">lít → ml</option>
-          </select>
-        </div>
-        <div class="calc-result" id="convOut">1 km = 1000 m</div>
-      </div>
-    </div>
-
-    <!-- 6. LIÊN KẾT NHANH -->
+    <!-- TAB LIÊN KẾT -->
     <div id="links" class="card">
       <div class="row">
-        <input id="linkTitle" placeholder="Tên trang web..." />
+        <input id="linkTitle" placeholder="Tên trang..." />
         <input id="linkUrl" placeholder="https://..." />
         <button class="btn-primary" onclick="addLink()">Thêm</button>
       </div>
-      <div class="links-grid" id="linkGrid"></div>
-    </div>
-
-    <!-- 7. SAO LƯU & KHÔI PHỤC -->
-    <div id="backup" class="card">
-      <p style="margin-top: 0; color: var(--muted);">
-        Sao chép mã JSON để lưu sang thiết bị khác hoặc dán mã JSON vào để khôi phục dữ liệu.
-      </p>
-      <div class="row">
-        <button class="btn-primary" onclick="exportData()">Xuất dữ liệu JSON</button>
-        <button class="btn-success" onclick="importData()">Nhập dữ liệu từ ô dưới</button>
-      </div>
-      <textarea id="backupArea" placeholder="Dữ liệu JSON sẽ hiện ở đây..."></textarea>
-      <div class="hint" id="backupStatus"></div>
+      <ul id="linkList"></ul>
     </div>
   </div>
 
+  <!-- 1. ĐIỀN SUPABASE URL VÀ ANON KEY VÀO ĐÂY -->
   <script>
-    // Đồng hồ thời gian thực
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+  </script>
+
+  <!-- 2. LOGIC SUPABASE AUTH (GOOGLE) + REALTIME CHAT -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const badgeEl = document.getElementById("statusBadge");
+    const userLabelEl = document.getElementById("userLabel");
+    const chatBoxEl = document.getElementById("chatMessages");
+    const chatInputEl = document.getElementById("chatText");
+    const roomInputEl = document.getElementById("roomName");
+    const hintEl = document.getElementById("chatHint");
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      badgeEl.textContent = "Chưa có Supabase Key";
+      hintEl.textContent = "Hãy dán SUPABASE_URL và SUPABASE_ANON_KEY vào code rồi đẩy lên GitHub/Vercel.";
+      document.getElementById("btnGoogleLogin").addEventListener("click", () => {
+        alert("Bạn chưa điền SUPABASE_URL và SUPABASE_ANON_KEY.");
+      });
+    } else {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      let currentUser = null;
+      let channel = null;
+      let roomMessages = [];
+
+      badgeEl.textContent = "Supabase đã kết nối";
+      hintEl.textContent = "Tin nhắn cập nhật real-time theo tên phòng.";
+
+      function renderRoomMessages() {
+        chatBoxEl.innerHTML = roomMessages.map(m => {
+          const isMe = currentUser && m.user_id === currentUser.id;
+          const t = m.created_at
+            ? new Date(m.created_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+            : "";
+          return `<div class="msg ${isMe ? "me" : ""}">
+            <div class="msg-meta">${esc(m.user_name || "Thành viên")} • ${esc(t)}</div>
+            <div>${esc(m.content)}</div>
+          </div>`;
+        }).join("");
+        chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
+      }
+
+      async function loadAndSubscribeRoom() {
+        const room = (roomInputEl.value.trim() || "phong-chung").toLowerCase();
+        if (channel) {
+          await supabase.removeChannel(channel);
+          channel = null;
+        }
+
+        const { data, error } = await supabase
+          .from("messages")
+          .select("*")
+          .eq("room", room)
+          .order("created_at", { ascending: true })
+          .limit(100);
+
+        if (!error && Array.isArray(data)) {
+          roomMessages = data;
+          renderRoomMessages();
+        }
+
+        channel = supabase
+          .channel(`room:${room}`)
+          .on(
+            "postgres_changes",
+            { event: "INSERT", schema: "public", table: "messages", filter: `room=eq.${room}` },
+            (payload) => {
+              roomMessages.push(payload.new);
+              renderRoomMessages();
+            }
+          )
+          .subscribe();
+      }
+
+      document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin }
+        });
+        if (error) alert("Lỗi đăng nhập Google: " + error.message);
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", async () => {
+        await supabase.auth.signOut();
+      });
+
+      async function sendMessage() {
+        if (!currentUser) {
+          alert("Hãy bấm 'Đăng nhập Google' trước khi gửi tin nhắn.");
+          return;
+        }
+        const content = chatInputEl.value.trim();
+        if (!content) return;
+        const room = (roomInputEl.value.trim() || "phong-chung").toLowerCase();
+        const userName =
+          currentUser.user_metadata?.full_name ||
+          currentUser.user_metadata?.name ||
+          currentUser.email ||
+          "Google User";
+
+        const { error } = await supabase.from("messages").insert({
+          room,
+          user_id: currentUser.id,
+          user_name: userName,
+          content
+        });
+
+        if (error) {
+          alert("Không gửi được tin nhắn: " + error.message);
+          return;
+        }
+        chatInputEl.value = "";
+      }
+
+      document.getElementById("btnSendMsg").addEventListener("click", sendMessage);
+      chatInputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendMessage();
+      });
+      roomInputEl.addEventListener("change", loadAndSubscribeRoom);
+
+      const { data: { session } } = await supabase.auth.getSession();
+      currentUser = session?.user ?? null;
+      userLabelEl.textContent = currentUser
+        ? `${currentUser.user_metadata?.full_name || currentUser.email} (${currentUser.email || ""})`
+        : "Chưa đăng nhập";
+
+      supabase.auth.onAuthStateChange((_event, nextSession) => {
+        currentUser = nextSession?.user ?? null;
+        userLabelEl.textContent = currentUser
+          ? `${currentUser.user_metadata?.full_name || currentUser.email} (${currentUser.email || ""})`
+          : "Chưa đăng nhập";
+        renderRoomMessages();
+      });
+
+      await loadAndSubscribeRoom();
+    }
+  </script>
+
+  <!-- 3. CÁC TIỆN ÍCH CỤC BỘ -->
+  <script>
     function updateClock() {
       const now = new Date();
-      document.getElementById('clock').textContent =
-        now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) +
-        ' • ' + now.toLocaleTimeString('vi-VN');
+      document.getElementById("clock").textContent =
+        now.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) +
+        " • " + now.toLocaleTimeString("vi-VN");
     }
-    setInterval(updateClock, 1000);
-    updateClock();
+    setInterval(updateClock, 1000); updateClock();
 
-    // Chuyển tab
     function switchTab(id, btn) {
-      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
     }
 
-    // Dữ liệu lưu trữ cục bộ
-    let tasks = JSON.parse(localStorage.getItem('tks_tasks') || '[{"text":"Kiểm tra lại bản deploy Vercel","done":false}]');
-    let expenses = JSON.parse(localStorage.getItem('tks_expenses') || '[]');
-    let links = JSON.parse(localStorage.getItem('tks_links') || '[{"title":"GitHub","url":"https://github.com"},{"title":"Vercel","url":"https://vercel.com"}]');
-
-    function saveAll() {
-      localStorage.setItem('tks_tasks', JSON.stringify(tasks));
-      localStorage.setItem('tks_expenses', JSON.stringify(expenses));
-      localStorage.setItem('tks_links', JSON.stringify(links));
+    function escLocal(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
-    // 1. Tasks
+    let tasks = JSON.parse(localStorage.getItem("tks_tasks") || "[]");
     function renderTasks() {
-      const ul = document.getElementById('taskList');
-      ul.innerHTML = tasks.map((t, i) => `
-        <li class="${t.done ? 'done' : ''}">
-          <span onclick="toggleTask(${i})" style="cursor:pointer; flex:1">${t.done ? '☑️' : '⬜'} ${escapeHtml(t.text)}</span>
-          <button class="del-btn" onclick="delTask(${i})">Xóa</button>
-        </li>
-      `).join('');
+      document.getElementById("taskList").innerHTML = tasks.map((t, i) => `
+        <li class="${t.done ? "done" : ""}">
+          <span onclick="tasks[${i}].done=!tasks[${i}].done; localStorage.setItem('tks_tasks',JSON.stringify(tasks)); renderTasks();" style="cursor:pointer;flex:1">${t.done ? "☑️" : "⬜"} ${escLocal(t.text)}</span>
+          <button class="del-btn" onclick="tasks.splice(${i},1); localStorage.setItem('tks_tasks',JSON.stringify(tasks)); renderTasks();">Xóa</button>
+        </li>`).join("");
     }
     function addTask() {
-      const inp = document.getElementById('taskInput');
-      if (!inp.value.trim()) return;
-      tasks.unshift({ text: inp.value.trim(), done: false });
-      inp.value = ''; saveAll(); renderTasks();
+      const el = document.getElementById("taskInput");
+      if (!el.value.trim()) return;
+      tasks.unshift({ text: el.value.trim(), done: false });
+      el.value = "";
+      localStorage.setItem("tks_tasks", JSON.stringify(tasks));
+      renderTasks();
     }
-    function toggleTask(i) { tasks[i].done = !tasks[i].done; saveAll(); renderTasks(); }
-    function delTask(i) { tasks.splice(i, 1); saveAll(); renderTasks(); }
 
-    // 2. Expenses
+    let expenses = JSON.parse(localStorage.getItem("tks_expenses") || "[]");
     function renderExpenses() {
-      const ul = document.getElementById('expenseList');
-      let total = 0;
-      ul.innerHTML = expenses.map((e, i) => {
-        total += Number(e.amount);
-        return `<li>
-          <span>${escapeHtml(e.name)}</span>
-          <div>
-            <strong style="color:var(--accent); margin-right:10px">${Number(e.amount).toLocaleString('vi-VN')} đ</strong>
-            <button class="del-btn" onclick="delExpense(${i})">Xóa</button>
-          </div>
-        </li>`;
-      }).join('');
-      document.getElementById('totalMoney').textContent = total.toLocaleString('vi-VN') + ' đ';
+      let sum = 0;
+      document.getElementById("expenseList").innerHTML = expenses.map((e, i) => {
+        sum += Number(e.amount) || 0;
+        return `<li><span>${escLocal(e.name)}</span><div><strong style="margin-right:8px">${Number(e.amount).toLocaleString("vi-VN")} đ</strong><button class="del-btn" onclick="expenses.splice(${i},1); localStorage.setItem('tks_expenses',JSON.stringify(expenses)); renderExpenses();">Xóa</button></div></li>`;
+      }).join("");
+      document.getElementById("totalMoney").textContent = "Tổng: " + sum.toLocaleString("vi-VN") + " đ";
     }
     function addExpense() {
-      const name = document.getElementById('expenseName').value.trim();
-      const amount = document.getElementById('expenseAmount').value;
-      if (!name || !amount) return;
-      expenses.unshift({ name, amount: Number(amount) });
-      document.getElementById('expenseName').value = '';
-      document.getElementById('expenseAmount').value = '';
-      saveAll(); renderExpenses();
+      const n = document.getElementById("expenseName").value.trim();
+      const a = Number(document.getElementById("expenseAmount").value);
+      if (!n || !a) return;
+      expenses.unshift({ name: n, amount: a });
+      document.getElementById("expenseName").value = "";
+      document.getElementById("expenseAmount").value = "";
+      localStorage.setItem("tks_expenses", JSON.stringify(expenses));
+      renderExpenses();
     }
-    function delExpense(i) { expenses.splice(i, 1); saveAll(); renderExpenses(); }
 
-    // 3. Notes
-    const noteArea = document.getElementById('noteArea');
-    noteArea.value = localStorage.getItem('tks_note') || '';
-    noteArea.addEventListener('input', () => {
-      localStorage.setItem('tks_note', noteArea.value);
-      document.getElementById('noteStatus').textContent = 'Đã tự động lưu lúc ' + new Date().toLocaleTimeString('vi-VN');
+    const noteEl = document.getElementById("noteArea");
+    noteEl.value = localStorage.getItem("tks_note") || "";
+    noteEl.addEventListener("input", () => {
+      localStorage.setItem("tks_note", noteEl.value);
+      document.getElementById("noteStatus").textContent = "Đã lưu lúc " + new Date().toLocaleTimeString("vi-VN");
     });
-    function saveNote() {
-      localStorage.setItem('tks_note', noteArea.value);
-      document.getElementById('noteStatus').textContent = 'Đã lưu ghi chú.';
-    }
-    function clearNote() {
-      noteArea.value = '';
-      localStorage.setItem('tks_note', '');
-      document.getElementById('noteStatus').textContent = 'Đã xóa ghi chú.';
-    }
 
-    // 4. Stopwatch & Countdown
-    let swTenths = 0, swInterval = null;
-    function renderSW() {
-      const mins = Math.floor(swTenths / 600);
-      const secs = Math.floor((swTenths % 600) / 10);
-      const tenths = swTenths % 10;
-      document.getElementById('swDisplay').textContent =
-        `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${tenths}`;
-    }
-    function startSW() {
-      if (swInterval) return;
-      swInterval = setInterval(() => { swTenths++; renderSW(); }, 100);
-    }
-    function pauseSW() { clearInterval(swInterval); swInterval = null; }
-    function resetSW() { pauseSW(); swTenths = 0; renderSW(); }
-
-    let cdRemain = 300, cdInterval = null;
-    function renderCD() {
-      const m = Math.max(0, Math.floor(cdRemain / 60));
-      const s = Math.max(0, cdRemain % 60);
-      document.getElementById('cdDisplay').textContent =
-        `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    }
-    function startCD() {
-      if (cdInterval) return;
-      if (cdRemain <= 0) {
-        const m = Number(document.getElementById('cdMinutes').value) || 0;
-        const s = Number(document.getElementById('cdSeconds').value) || 0;
-        cdRemain = m * 60 + s;
-      }
-      if (cdRemain <= 0) return;
-      cdInterval = setInterval(() => {
-        cdRemain--;
-        renderCD();
-        if (cdRemain <= 0) {
-          clearInterval(cdInterval); cdInterval = null;
-          alert('Hết giờ!');
-        }
-      }, 1000);
-    }
-    function pauseCD() { clearInterval(cdInterval); cdInterval = null; }
-    function resetCD() {
-      pauseCD();
-      const m = Number(document.getElementById('cdMinutes').value) || 0;
-      const s = Number(document.getElementById('cdSeconds').value) || 0;
-      cdRemain = m * 60 + s;
-      renderCD();
-    }
-    document.getElementById('cdMinutes').addEventListener('change', resetCD);
-    document.getElementById('cdSeconds').addEventListener('change', resetCD);
-
-    // 5. Calculator & Unit Converter
-    function runCalc() {
-      const raw = document.getElementById('calcExpr').value.trim().replace(/\^/g, '**');
-      if (!/^[0-9+\-*/().%\s*]+$/.test(raw)) {
-        document.getElementById('calcOut').textContent = 'Chỉ hỗ trợ số và phép tính +, -, *, /, ^, ( )';
-        return;
-      }
-      try {
-        const res = Function('"use strict"; return (' + raw + ')')();
-        document.getElementById('calcOut').textContent = '= ' + (Number.isFinite(res) ? res : 'Không xác định');
-      } catch {
-        document.getElementById('calcOut').textContent = 'Biểu thức chưa hợp lệ';
-      }
-    }
-    function runConvert() {
-      const val = Number(document.getElementById('convVal').value) || 0;
-      const mode = document.getElementById('convMode').value;
-      const map = {
-        km_m: [1000, 'km', 'm'],
-        m_cm: [100, 'm', 'cm'],
-        kg_g: [1000, 'kg', 'g'],
-        l_ml: [1000, 'lít', 'ml']
-      };
-      const [factor, u1, u2] = map[mode];
-      document.getElementById('convOut').textContent = `${val} ${u1} = ${val * factor} ${u2}`;
-    }
-    document.getElementById('convVal').addEventListener('input', runConvert);
-
-    // 6. Links
+    let links = JSON.parse(localStorage.getItem("tks_links") || "[]");
     function renderLinks() {
-      const grid = document.getElementById('linkGrid');
-      grid.innerHTML = links.map((l, i) => `
-        <div class="link-item">
-          <a href="${escapeAttr(l.url)}" target="_blank" rel="noopener" style="color:inherit; text-decoration:none; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🌐 ${escapeHtml(l.title)}</a>
-          <button class="del-btn" onclick="delLink(${i})">✕</button>
-        </div>
-      `).join('');
+      document.getElementById("linkList").innerHTML = links.map((l, i) => `
+        <li><a href="${escLocal(l.url)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;flex:1">🌐 ${escLocal(l.title)}</a><button class="del-btn" onclick="links.splice(${i},1); localStorage.setItem('tks_links',JSON.stringify(links)); renderLinks();">Xóa</button></li>
+      `).join("");
     }
     function addLink() {
-      const title = document.getElementById('linkTitle').value.trim();
-      let url = document.getElementById('linkUrl').value.trim();
-      if (!title || !url) return;
-      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-      links.push({ title, url });
-      document.getElementById('linkTitle').value = '';
-      document.getElementById('linkUrl').value = '';
-      saveAll(); renderLinks();
-    }
-    function delLink(i) { links.splice(i, 1); saveAll(); renderLinks(); }
-
-    // 7. Backup & Restore
-    function exportData() {
-      const payload = {
-        tasks, expenses, links,
-        note: localStorage.getItem('tks_note') || ''
-      };
-      document.getElementById('backupArea').value = JSON.stringify(payload, null, 2);
-      document.getElementById('backupStatus').textContent = 'Đã xuất dữ liệu JSON.';
-    }
-    function importData() {
-      try {
-        const data = JSON.parse(document.getElementById('backupArea').value);
-        if (Array.isArray(data.tasks)) tasks = data.tasks;
-        if (Array.isArray(data.expenses)) expenses = data.expenses;
-        if (Array.isArray(data.links)) links = data.links;
-        if (typeof data.note === 'string') {
-          localStorage.setItem('tks_note', data.note);
-          noteArea.value = data.note;
-        }
-        saveAll(); renderTasks(); renderExpenses(); renderLinks();
-        document.getElementById('backupStatus').textContent = 'Khôi phục dữ liệu thành công!';
-      } catch {
-        document.getElementById('backupStatus').textContent = 'Chuỗi JSON không hợp lệ.';
-      }
+      const t = document.getElementById("linkTitle").value.trim();
+      let u = document.getElementById("linkUrl").value.trim();
+      if (!t || !u) return;
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      links.push({ title: t, url: u });
+      document.getElementById("linkTitle").value = "";
+      document.getElementById("linkUrl").value = "";
+      localStorage.setItem("tks_links", JSON.stringify(links));
+      renderLinks();
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-    function escapeAttr(u) {
-      return /^https?:\/\//i.test(u) ? escapeHtml(u) : '#';
-    }
-
-    renderTasks(); renderExpenses(); renderLinks(); renderSW(); renderCD(); runConvert();
+    renderTasks(); renderExpenses(); renderLinks();
   </script>
 </body>
 </html>

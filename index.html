@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TKS Family All-in-One</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #f43f5e;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: 16px; display: flex; justify-content: center;
+    }
+    .container { width: 100%; max-width: 720px; }
+    header {
+      text-align: center; padding: 18px 0 24px;
+    }
+    header h1 { margin: 0; font-size: 1.6rem; color: var(--accent); }
+    header p { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid #334155;
+      padding: 12px; border-radius: 12px; font-weight: 600; cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #0f172a; border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card); border-radius: 16px; padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none;
+    }
+    .card.active { display: block; }
+
+    .row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    input, select {
+      flex: 1; min-width: 120px; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid #334155; background: #0f172a; color: var(--text);
+      font-size: 0.95rem;
+    }
+    button.add-btn {
+      background: var(--accent); color: #0f172a; border: none;
+      padding: 11px 18px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    button.add-btn:hover { background: var(--accent-hover); color: #fff; }
+
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      background: #0f172a; padding: 12px 14px; border-radius: 10px;
+      margin-bottom: 8px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; border: 1px solid #1e293b;
+    }
+    li.done span { text-decoration: line-through; color: var(--muted); }
+    .del-btn {
+      background: transparent; color: var(--danger); border: 1px solid var(--danger);
+      border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem;
+    }
+    .summary {
+      background: #0f172a; padding: 14px; border-radius: 12px;
+      margin-bottom: 14px; display: flex; justify-content: space-between;
+      font-weight: 700; border-left: 4px solid var(--success);
+    }
+    .links-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+    }
+    .link-item {
+      background: #0f172a; padding: 14px; border-radius: 12px; text-decoration: none;
+      color: var(--text); border: 1px solid #334155; display: flex;
+      justify-content: space-between; align-items: center; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏠 TKS Family All-in-One</h1>
+      <p id="clock">Đang tải thời gian...</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tasks', this)">✅ Việc cần làm</button>
+      <button class="tab-btn" onclick="switchTab('money', this)">💰 Chi tiêu</button>
+      <button class="tab-btn" onclick="switchTab('links', this)">🔗 Tiện ích nhanh</button>
+    </div>
+
+    <!-- TAB 1: VIỆC CẦN LÀM -->
+    <div id="tasks" class="card active">
+      <div class="row">
+        <input id="taskInput" placeholder="Thêm việc gia đình / bài tập..." />
+        <button class="add-btn" onclick="addTask()">Thêm</button>
+      </div>
+      <ul id="taskList"></ul>
+    </div>
+
+    <!-- TAB 2: CHI TIÊU -->
+    <div id="money" class="card">
+      <div class="summary">
+        <span>Tổng chi tiêu:</span>
+        <span id="totalMoney" style="color: var(--success)">0 đ</span>
+      </div>
+      <div class="row">
+        <input id="expenseName" placeholder="Khoản chi (VD: Mua nước, ăn sáng)" />
+        <input id="expenseAmount" type="number" placeholder="Số tiền (VNĐ)" />
+        <button class="add-btn" onclick="addExpense()">Lưu</button>
+      </div>
+      <ul id="expenseList"></ul>
+    </div>
+
+    <!-- TAB 3: LIÊN KẾT NHANH -->
+    <div id="links" class="card">
+      <div class="row">
+        <input id="linkTitle" placeholder="Tên web (VD: Google Dịch)" />
+        <input id="linkUrl" placeholder="https://..." />
+        <button class="add-btn" onclick="addLink()">Thêm</button>
+      </div>
+      <div class="links-grid" id="linkGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    // Đồng hồ realtime
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) +
+        ' • ' + now.toLocaleTimeString('vi-VN');
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // Chuyển tab
+    function switchTab(id, btn) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Dữ liệu LocalStorage
+    let tasks = JSON.parse(localStorage.getItem('tks_tasks') || '[{"text":"Đổ rác buổi tối","done":false},{"text":"Ôn bài Lý & Toán","done":true}]');
+    let expenses = JSON.parse(localStorage.getItem('tks_expenses') || '[{"name":"Bình nước 19L","amount":65000}]');
+    let links = JSON.parse(localStorage.getItem('tks_links') || '[{"title":"Google","url":"https://google.com"},{"title":"YouTube","url":"https://youtube.com"}]');
+
+    function saveAll() {
+      localStorage.setItem('tks_tasks', JSON.stringify(tasks));
+      localStorage.setItem('tks_expenses', JSON.stringify(expenses));
+      localStorage.setItem('tks_links', JSON.stringify(links));
+    }
+
+    // Render Tasks
+    function renderTasks() {
+      const ul = document.getElementById('taskList');
+      ul.innerHTML = tasks.map((t, i) => `
+        <li class="${t.done ? 'done' : ''}">
+          <span onclick="toggleTask(${i})" style="cursor:pointer; flex:1">${t.done ? '☑️' : '⬜'} ${t.text}</span>
+          <button class="del-btn" onclick="delTask(${i})">Xóa</button>
+        </li>
+      `).join('');
+    }
+    function addTask() {
+      const inp = document.getElementById('taskInput');
+      if (!inp.value.trim()) return;
+      tasks.unshift({ text: inp.value.trim(), done: false });
+      inp.value = ''; saveAll(); renderTasks();
+    }
+    function toggleTask(i) { tasks[i].done = !tasks[i].done; saveAll(); renderTasks(); }
+    function delTask(i) { tasks.splice(i, 1); saveAll(); renderTasks(); }
+
+    // Render Expenses
+    function renderExpenses() {
+      const ul = document.getElementById('expenseList');
+      let total = 0;
+      ul.innerHTML = expenses.map((e, i) => {
+        total += Number(e.amount);
+        return `<li>
+          <span>${e.name}</span>
+          <div>
+            <strong style="color:var(--accent); margin-right:10px">${Number(e.amount).toLocaleString('vi-VN')} đ</strong>
+            <button class="del-btn" onclick="delExpense(${i})">Xóa</button>
+          </div>
+        </li>`;
+      }).join('');
+      document.getElementById('totalMoney').textContent = total.toLocaleString('vi-VN') + ' đ';
+    }
+    function addExpense() {
+      const name = document.getElementById('expenseName').value.trim();
+      const amount = document.getElementById('expenseAmount').value;
+      if (!name || !amount) return;
+      expenses.unshift({ name, amount: Number(amount) });
+      document.getElementById('expenseName').value = '';
+      document.getElementById('expenseAmount').value = '';
+      saveAll(); renderExpenses();
+    }
+    function delExpense(i) { expenses.splice(i, 1); saveAll(); renderExpenses(); }
+
+    // Render Links
+    function renderLinks() {
+      const grid = document.getElementById('linkGrid');
+      grid.innerHTML = links.map((l, i) => `
+        <div class="link-item">
+          <a href="${l.url}" target="_blank" style="color:inherit; text-decoration:none; flex:1">🌐 ${l.title}</a>
+          <button class="del-btn" onclick="delLink
